@@ -1,0 +1,29 @@
+tags:
+  - name: Sistema
+    description: Estado interno de la API
+
+paths:
+  /health:
+    get:
+      tags: [Sistema]
+      summary: Estado de la API y base conectada
+      description: |
+        Devuelve el estado de la API. En modo E2E (`E2E_MODE=1`) incluye el nombre
+        de la base de datos conectada para verificar que se está usando la base de prueba.
+      responses:
+        '200':
+          description: API disponible
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: { type: string, example: success }
+                  data:
+                    type: object
+                    properties:
+                      status: { type: string, example: ok }
+                      db:
+                        type: string
+                        nullable: true
+                        example: recetar_e2e

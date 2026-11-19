@@ -8,6 +8,7 @@ interface ErrorResponse {
     error: {
         code: string;
         message: string;
+        description?: string;
         details?: unknown[];
     };
 }
@@ -17,10 +18,15 @@ export const ApiResponse = {
         return { status: 'success', data };
     },
 
-    error(code: string, message: string, details?: unknown[]): ErrorResponse {
+    error(code: string, message: string, details?: unknown[], description?: string): ErrorResponse {
         return {
             status: 'error',
-            error: { code, message, ...(details ? { details } : {}) },
+            error: {
+                code,
+                message,
+                ...(description ? { description } : {}),
+                ...(details ? { details } : {}),
+            },
         };
     },
 };

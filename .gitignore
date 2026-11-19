@@ -43,6 +43,8 @@ typings
 # production build
 dist
 .env
+.env.e2e
+!.env.e2e.example
 
 # generated docs
 /openapi.json

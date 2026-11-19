@@ -38,6 +38,6 @@ export class InvalidLinkError extends AuthError {
 
 export class SamePasswordError extends ValidationError {
     constructor() {
-        super('errors.validation.weakPassword', [{ field: 'newPassword', message: 'Debe ser distinta a la anterior' }]);
+        super('errors.auth.samePassword', [{ field: 'newPassword', message: 'Debe ser distinta a la anterior' }]);
     }
 }

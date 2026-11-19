@@ -132,7 +132,7 @@ describe('Practices Controller', () => {
                 .get('/api/practices/000000000000000000000000')
                 .set('Authorization', `Bearer ${token}`);
             expect(res.status).toBe(404);
-            expect(res.body.error.code).toBe('RECURSO_NOT_FOUND');
+            expect(res.body.error.code).toBe('PRACTICE_NOT_FOUND');
         });
 
         it('returns 404 without token (public route)', async () => {

@@ -59,7 +59,7 @@ describe('API /api/praxys', () => {
 
         expect(response.status).toBe(404);
         expect(response.body.status).toBe('error');
-        expect(response.body.error.code).toBe('RECURSO_NOT_FOUND');
+        expect(response.body.error.code).toBe('PRAXYS_EVENT_NOT_FOUND');
     });
 
     it('registra el alta y responde 200 en la entrega repetida', async () => {

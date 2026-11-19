@@ -16,6 +16,7 @@ import {
     ProfessionalNotFoundError,
 } from './auth.errors';
 import { ForbiddenError, ValidationError, BadGatewayError } from '../../shared/errors';
+import { InvalidPasswordError } from '../security/security.errors';
 import { AndesClient, AndesMapper, MatriculasEstadoResponse, AndesProfesionalDetalle } from '../../integrations/andes';
 import { ProfessionalService } from '../professionals';
 import {
@@ -126,7 +127,7 @@ export class AuthService {
             response: captcha,
         });
         if (!captchaResp || captchaResp.body.success === false) {
-            throw new ForbiddenError('errors.auth.invalidConnection');
+            throw new ForbiddenError('errors.auth.invalidCaptcha');
         }
 
         const role = await this.authRepository.findRoleByType(roleType);
@@ -284,7 +285,7 @@ export class AuthService {
 
         const isMatch = await bcrypt.compare(dto.oldPassword, user.password);
         if (!isMatch) {
-            throw new InvalidCredentialsError();
+            throw new InvalidPasswordError();
         }
 
         user.password = dto.newPassword;

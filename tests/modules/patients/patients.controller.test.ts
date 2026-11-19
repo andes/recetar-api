@@ -37,7 +37,7 @@ describe('Patients Controller', () => {
 
             expect(res.status).toBe(401);
             expect(res.body.status).toBe('error');
-            expect(res.body.error.code).toBe('UNAUTHORIZED');
+            expect(res.body.error.code).toBe('AUTH_UNAUTHORIZED');
         });
     });
 

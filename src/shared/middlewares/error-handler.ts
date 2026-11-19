@@ -1,7 +1,7 @@
 import { Request, Response, NextFunction } from 'express';
 import { ApiError } from '../errors';
 import { ApiResponse } from '../api-response';
-import { t } from '../lang';
+import { t, tOptional } from '../lang';
 
 export const errorHandler = (
     error: Error,
@@ -14,8 +14,13 @@ export const errorHandler = (
             ? t(error.messageKey, error.message)
             : error.message;
 
+        const descriptionKey = error.messageKey
+            ? error.messageKey.replace(/^errors\./, 'descriptions.')
+            : undefined;
+        const description = descriptionKey ? tOptional(descriptionKey) : undefined;
+
         response.status(error.statusCode).json(
-            ApiResponse.error(error.code, message, error.details)
+            ApiResponse.error(error.code, message, error.details, description)
         );
         return;
     }
@@ -25,6 +30,6 @@ export const errorHandler = (
         : error.message || t('errors.internal.default');
 
     response.status(500).json(
-        ApiResponse.error('INTERNAL_ERROR', fallbackMessage)
+        ApiResponse.error('INTERNAL_ERROR', fallbackMessage, undefined, tOptional('descriptions.internal.default'))
     );
 };
