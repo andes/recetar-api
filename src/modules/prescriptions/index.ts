@@ -1,7 +1,7 @@
 import { PrescriptionRepository } from './prescription.repository';
 import { PrescriptionService } from './prescription.service';
 import { PrescriptionController } from './prescription.controller';
-import { AndesClient, PrescriptionAndesRepository } from '../../integrations/andes';
+import { createAndesClient, PrescriptionAndesRepository } from '../../integrations/andes';
 import { PraxysClient } from '../../integrations/praxys';
 import { createProfessionalService } from '../professionals';
 import { getPatientService } from '../patients';
@@ -13,7 +13,7 @@ import { SecurityService } from '../security/security.service';
 
 const prescriptionRepository = new PrescriptionRepository();
 const prescriptionAndesRepository = new PrescriptionAndesRepository();
-const andesClient = new AndesClient({
+const andesClient = createAndesClient({
     andesEndpoint: env.ANDES_ENDPOINT,
     jwtMpiToken: env.JWT_MPI_TOKEN,
     mpiEndpoint: env.ANDES_MPI_ENDPOINT,

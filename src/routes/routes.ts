@@ -1,4 +1,6 @@
 import { Router } from 'express';
+import mongoose from 'mongoose';
+import { ApiResponse } from '../shared/api-response';
 import authRoutes from '../modules/auth/auth.routes';
 import patientsRoutes from '../modules/patients/patients.routes';
 import professionalsRoutes from '../modules/professionals/professionals.routes';
@@ -20,6 +22,13 @@ import applicationsRoutes from '../modules/applications/applications.routes';
 import praxysEventsRoutes from '../modules/praxys-events/praxys-events.routes';
 
 const router = Router();
+
+router.get('/health', (_req, res) => {
+    res.json(ApiResponse.success({
+        status: 'ok',
+        db: process.env.E2E_MODE === '1' ? mongoose.connection.name : undefined,
+    }));
+});
 
 router.use('/auth', authRoutes);
 router.use('/users', usersRoutes);

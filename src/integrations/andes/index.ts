@@ -1,4 +1,5 @@
 export { AndesClient } from './andes.client';
+export { createAndesClient } from './andes.factory';
 export { AndesMapper } from './andes.mapper';
 export type {
     LocalProfessional,

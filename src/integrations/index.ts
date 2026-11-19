@@ -1,4 +1,4 @@
-export { AndesClient, AndesMapper } from './andes';
+export { AndesClient, AndesMapper, createAndesClient } from './andes';
 export { SisaClient } from './sisa';
 export { PraxysClient, PraxysMapper } from './praxys';
 export type {

@@ -28,7 +28,7 @@ const baseSpec: Record<string, unknown> = {
             name: 'Endpoints',
             tags: ['Autenticación', 'Prescripciones', 'Pacientes', 'Profesionales',
                    'Farmacéuticos', 'Farmacias', 'Insumos', 'Prácticas', 'Stock', 'Certificados',
-                   'Usuarios'],
+                   'Usuarios', 'Sistema'],
         },
         {
             name: 'Integraciones',
@@ -57,7 +57,7 @@ function mergeYamlIntoSpec(spec: Record<string, unknown>, yamlDoc: Record<string
 export function buildOpenApiSpec(): Record<string, unknown> {
     const spec: Record<string, unknown> = { ...baseSpec };
 
-    const yamlFiles = globSync('src/{modules,integrations}/**/*.openapi.yaml');
+    const yamlFiles = globSync('src/{modules,integrations,routes}/**/*.openapi.yaml');
     for (const filePath of yamlFiles) {
         const doc = load(readFileSync(filePath, 'utf-8')) as Record<string, unknown>;
         mergeYamlIntoSpec(spec, doc);
