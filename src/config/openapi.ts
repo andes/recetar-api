@@ -28,7 +28,7 @@ const baseSpec: Record<string, unknown> = {
             name: 'Endpoints',
             tags: ['Autenticación', 'Prescripciones', 'Pacientes', 'Profesionales',
                    'Farmacéuticos', 'Farmacias', 'Insumos', 'Prácticas', 'Stock', 'Certificados',
-                   'Usuarios'],
+                   'Usuarios', 'Sistema'],
         },
         {
             name: 'Integraciones',
@@ -39,6 +39,30 @@ const baseSpec: Record<string, unknown> = {
 
 const MERGE_KEYS = ['paths', 'components', 'tags', 'security'] as const;
 
+function mergeComponents(existing: Record<string, unknown>, incoming: Record<string, unknown>): Record<string, unknown> {
+    const merged: Record<string, unknown> = { ...existing, ...incoming };
+    const nestedKeys = ['schemas', 'responses', 'parameters', 'securitySchemes'];
+
+    for (const key of nestedKeys) {
+        const existingValue = existing[key];
+        const incomingValue = incoming[key];
+        if (!existingValue && !incomingValue) {
+            continue;
+        }
+
+        const existingRecord = typeof existingValue === 'object' && existingValue !== null
+            ? existingValue as Record<string, unknown>
+            : {};
+        const incomingRecord = typeof incomingValue === 'object' && incomingValue !== null
+            ? incomingValue as Record<string, unknown>
+            : {};
+
+        merged[key] = { ...existingRecord, ...incomingRecord };
+    }
+
+    return merged;
+}
+
 function mergeYamlIntoSpec(spec: Record<string, unknown>, yamlDoc: Record<string, unknown>): void {
     for (const key of MERGE_KEYS) {
         const value = yamlDoc[key];
@@ -47,6 +71,9 @@ function mergeYamlIntoSpec(spec: Record<string, unknown>, yamlDoc: Record<string
         if (key === 'tags' && Array.isArray(value)) {
             const existing = (spec[key] ?? []) as unknown[];
             spec[key] = existing.concat(value as unknown[]);
+        } else if (key === 'components' && typeof value === 'object' && value !== null) {
+            const existing = (spec[key] ?? {}) as Record<string, unknown>;
+            spec[key] = mergeComponents(existing, value as Record<string, unknown>);
         } else if (typeof value === 'object' && value !== null) {
             const existing = (spec[key] ?? {}) as Record<string, unknown>;
             spec[key] = { ...existing, ...value as Record<string, unknown> };
@@ -57,7 +84,7 @@ function mergeYamlIntoSpec(spec: Record<string, unknown>, yamlDoc: Record<string
 export function buildOpenApiSpec(): Record<string, unknown> {
     const spec: Record<string, unknown> = { ...baseSpec };
 
-    const yamlFiles = globSync('src/{modules,integrations}/**/*.openapi.yaml');
+    const yamlFiles = globSync('src/{modules,integrations,routes}/**/*.openapi.yaml');
     for (const filePath of yamlFiles) {
         const doc = load(readFileSync(filePath, 'utf-8')) as Record<string, unknown>;
         mergeYamlIntoSpec(spec, doc);

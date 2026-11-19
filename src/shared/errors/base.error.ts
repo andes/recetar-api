@@ -1,3 +1,5 @@
+import { resolveErrorCode } from './error-codes';
+
 export abstract class ApiError extends Error {
     public readonly statusCode: number;
     public readonly code: string;
@@ -12,7 +14,7 @@ export abstract class ApiError extends Error {
     ) {
         super(messageKey || code);
         this.statusCode = statusCode;
-        this.code = code;
+        this.code = resolveErrorCode(messageKey, code);
         this.messageKey = messageKey;
         this.details = details;
     }

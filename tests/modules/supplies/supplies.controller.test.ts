@@ -76,7 +76,7 @@ describe('Supplies Controller', () => {
                 .get('/api/supplies/000000000000000000000000')
                 .set('Authorization', `Bearer ${token}`);
             expect(res.status).toBe(404);
-            expect(res.body.error.code).toBe('RECURSO_NOT_FOUND');
+            expect(res.body.error.code).toBe('SUPPLY_NOT_FOUND');
         });
 
         it('returns 401 without token', async () => {

@@ -68,11 +68,9 @@ export class PraxysEligibilityError extends ApiError {
 // Praxys rechazó o no respondió. Se bloquea la emisión y no se persiste el documento.
 export class PraxysPublicationError extends ApiError {
     constructor(
-        message: string,
         public readonly codigo?: number | string,
     ) {
-        super(502, 'PRAXYS_PUBLICATION_ERROR');
-        this.message = message;
+        super(502, 'PRAXYS_PUBLICATION_ERROR', 'errors.badGateway.praxysPublication');
         this.name = 'PraxysPublicationError';
     }
 }

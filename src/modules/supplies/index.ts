@@ -2,7 +2,7 @@ import { SupplyRepository } from './supplies.repository';
 import { SupplyService } from './supplies.service';
 import { SupplyController } from './supplies.controller';
 import { Logger } from '../../shared/logger/logger.interface';
-import { AndesClient } from '../../integrations/andes';
+import { createAndesClient } from '../../integrations/andes';
 import { env } from '../../config/config';
 
 const logger: Logger = {
@@ -12,7 +12,7 @@ const logger: Logger = {
 };
 
 const repository = new SupplyRepository();
-const andesClient = new AndesClient({
+const andesClient = createAndesClient({
     andesEndpoint: env.ANDES_ENDPOINT,
     jwtMpiToken: env.JWT_MPI_TOKEN,
     mpiEndpoint: env.ANDES_MPI_ENDPOINT,

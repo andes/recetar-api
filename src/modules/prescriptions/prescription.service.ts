@@ -303,9 +303,9 @@ export class PrescriptionService {
                 throw new PraxysEligibilityError(error.reason, error.codigo);
             }
             if (error instanceof PraxysResponseError) {
-                throw new PraxysPublicationError(`No se pudo publicar la receta: ${error.message}`, error.codigo);
+                throw new PraxysPublicationError(error.codigo);
             }
-            throw new PraxysPublicationError(`No se pudo publicar la receta: ${(error as Error).message}`);
+            throw new PraxysPublicationError();
         }
     }
 

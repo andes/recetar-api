@@ -13,6 +13,7 @@ jest.mock('../../../src/integrations/andes', () => {
     return {
         ...actual,
         AndesClient: jest.fn().mockImplementation(() => mockAndesClient),
+        createAndesClient: jest.fn().mockImplementation(() => mockAndesClient),
         mockAndesClient,
     };
 });
@@ -64,7 +65,27 @@ describe('Auth Controller', () => {
 
             expect(res.status).toBe(401);
             expect(res.body.status).toBe('error');
-            expect(res.body.error.code).toBe('UNAUTHORIZED');
+            expect(res.body.error.code).toBe('AUTH_INVALID_CREDENTIALS');
+        });
+
+        it('returns 401 with a specific code and description for expired password', async () => {
+            const expiredDate = new Date();
+            expiredDate.setMonth(expiredDate.getMonth() - 4);
+            await createUser({
+                username: 'expireduser',
+                email: 'expired@test.com',
+                passwordCreatedAt: expiredDate,
+            });
+
+            const res = await request(app)
+                .post('/api/auth/login')
+                .send({ identifier: 'expireduser', password: 'password123' });
+
+            expect(res.status).toBe(401);
+            expect(res.body.status).toBe('error');
+            expect(res.body.error.code).toBe('AUTH_PASSWORD_EXPIRED');
+            expect(res.body.error.message).toBe('Su contraseña ha vencido');
+            expect(res.body.error.description).toBe('Para continuar, generá una nueva contraseña.');
         });
 
         it('returns 422 for empty body', async () => {
@@ -146,15 +167,16 @@ describe('Auth Controller', () => {
 
             expect(res.status).toBe(401);
             expect(res.body.status).toBe('error');
-            expect(res.body.error.code).toBe('UNAUTHORIZED');
+            expect(res.body.error.code).toBe('AUTH_UNAUTHORIZED');
         });
 
-        it('returns 401 with invalid token', async () => {
+        it('returns 401 with AUTH_INVALID_TOKEN for invalid token', async () => {
             const res = await request(app)
                 .get('/api/auth/jwt-login')
                 .set('Authorization', 'Bearer invalid-token');
 
             expect(res.status).toBe(401);
+            expect(res.body.error.code).toBe('AUTH_INVALID_TOKEN');
         });
     });
 
@@ -217,7 +239,7 @@ describe('Auth Controller', () => {
                 .set('Authorization', `Bearer ${token}`);
 
             expect(res.status).toBe(404);
-            expect(res.body.error.code).toBe('RECURSO_NOT_FOUND');
+            expect(res.body.error.code).toBe('PROFESSIONAL_NOT_FOUND');
         });
 
         it('returns 502 when Andes fails', async () => {
@@ -230,7 +252,7 @@ describe('Auth Controller', () => {
                 .set('Authorization', `Bearer ${token}`);
 
             expect(res.status).toBe(502);
-            expect(res.body.error.code).toBe('BAD_GATEWAY');
+            expect(res.body.error.code).toBe('ANDES_UNAVAILABLE');
         });
 
         it('returns 422 when documento is missing', async () => {

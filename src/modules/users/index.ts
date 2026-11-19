@@ -1,11 +1,11 @@
 import { UsersRepository } from './users.repository';
 import { UsersService } from './users.service';
 import { UsersController } from './users.controller';
-import { AndesClient, SisaClient } from '../../integrations';
+import { createAndesClient, SisaClient } from '../../integrations';
 import { env } from '../../config/config';
 
 const repository = new UsersRepository();
-const andesClient = new AndesClient({
+const andesClient = createAndesClient({
     andesEndpoint: env.ANDES_ENDPOINT,
     jwtMpiToken: env.JWT_MPI_TOKEN,
     mpiEndpoint: env.ANDES_MPI_ENDPOINT,

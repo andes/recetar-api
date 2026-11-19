@@ -128,7 +128,7 @@ export class PatientController {
         try {
             const { dni, sexo } = req.body;
             if (!dni || !sexo) {
-                res.status(400).json(ApiResponse.error('BAD_REQUEST', 'dni and sexo are required'));
+                res.status(400).json(ApiResponse.error('BAD_REQUEST', 'DNI y sexo son requeridos'));
                 return;
             }
             const result = await this.patientService.validateIdentity(dni, sexo);

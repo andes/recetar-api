@@ -111,7 +111,7 @@ export class UsersController {
         try {
             const name = getStringQueryParam(req.query.name);
             if (!name) {
-                res.status(400).json(ApiResponse.error('VALIDATION_ERROR', 'Parameter name is required'));
+                res.status(400).json(ApiResponse.error('VALIDATION_ERROR', 'Parámetro name es requerido'));
                 return;
             }
             const result = await this.usersService.organizationsSisa(name);
@@ -125,12 +125,12 @@ export class UsersController {
         try {
             const { codigo } = req.params;
             if (!codigo) {
-                res.status(400).json(ApiResponse.error('VALIDATION_ERROR', 'Parameter codigo is required'));
+                res.status(400).json(ApiResponse.error('VALIDATION_ERROR', 'Parámetro codigo es requerido'));
                 return;
             }
             const result = await this.usersService.organizationSisaDetail(codigo);
             if (!result) {
-                res.status(404).json(ApiResponse.error('NOT_FOUND', 'Organization not found'));
+                res.status(404).json(ApiResponse.error('NOT_FOUND', 'Organización no encontrada'));
                 return;
             }
             res.status(200).json(ApiResponse.success(result));

@@ -1,10 +1,10 @@
 import { PatientService } from './patients.service';
 import { PatientController } from './patients.controller';
-import { AndesClient } from '../../integrations/andes';
+import { createAndesClient } from '../../integrations/andes';
 import { devLogger } from '../../shared/logger/dev-logger';
 import { env } from '../../config/config';
 
-const andesClient = new AndesClient({
+const andesClient = createAndesClient({
     andesEndpoint: env.ANDES_ENDPOINT,
     jwtMpiToken: env.JWT_MPI_TOKEN,
     mpiEndpoint: env.ANDES_MPI_ENDPOINT,

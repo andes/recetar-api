@@ -1,7 +1,7 @@
 import { StockRepository } from './stock.repository';
 import { StockService } from './stock.service';
 import { StockController } from './stock.controller';
-import { AndesClient } from '../../integrations/andes';
+import { createAndesClient } from '../../integrations/andes';
 import { Logger } from '../../shared/logger/logger.interface';
 import { env } from '../../config/config';
 
@@ -12,7 +12,7 @@ const defaultLogger: Logger = {
 };
 
 const repository = new StockRepository();
-const andesClient = new AndesClient({
+const andesClient = createAndesClient({
     andesEndpoint: env.ANDES_ENDPOINT,
     jwtMpiToken: env.JWT_MPI_TOKEN,
     mpiEndpoint: env.ANDES_MPI_ENDPOINT,

@@ -46,9 +46,21 @@ paths:
                   refreshToken:
                     type: string
         "401":
-          description: Credenciales inválidas
+          description: |
+            Credenciales inválidas o contraseña vencida.
+            Códigos: AUTH_INVALID_CREDENTIALS, AUTH_PASSWORD_EXPIRED.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "422":
-          description: Error de validación
+          description: |
+            Error de validación.
+            Código: VALIDATION_ERROR.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
 
   /auth/register:
     post:
@@ -84,9 +96,21 @@ paths:
         "200":
           description: Usuario registrado
         "422":
-          description: Error de validación
+          description: |
+            Error de validación.
+            Códigos: VALIDATION_ERROR, USER_ALREADY_EXISTS, AUTH_INVALID_CAPTCHA.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "403":
-          description: No autorizado
+          description: |
+            No autorizado o captcha inválido.
+            Códigos: FORBIDDEN, AUTH_INVALID_CAPTCHA, AUTH_INCOMPLETE_BODY.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
 
   /auth/jwt-login:
     get:
@@ -99,7 +123,13 @@ paths:
         "200":
           description: Token válido
         "401":
-          description: Token inválido o expirado
+          description: |
+            Token inválido o expirado.
+            Códigos: AUTH_UNAUTHORIZED, AUTH_INVALID_TOKEN, AUTH_TOKEN_EXPIRED.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
 
   /auth/logout:
     post:
@@ -135,7 +165,13 @@ paths:
         "200":
           description: Nuevo token generado
         "401":
-          description: Refresh token inválido
+          description: |
+            Refresh token inválido.
+            Códigos: AUTH_INVALID_CREDENTIALS, AUTH_INVALID_TOKEN.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
 
   /auth/reset-password:
     post:
@@ -159,7 +195,21 @@ paths:
         "200":
           description: Contraseña modificada
         "401":
-          description: No autorizado
+          description: |
+            No autorizado o contraseña actual incorrecta.
+            Códigos: AUTH_UNAUTHORIZED, AUTH_INVALID_CREDENTIALS, SECURITY_INVALID_PASSWORD.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        "422":
+          description: |
+            Error de validación.
+            Código: VALIDATION_ERROR.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
 
   /auth/recovery-password:
     post:
@@ -181,7 +231,21 @@ paths:
         "200":
           description: Contraseña modificada
         "401":
-          description: Token inválido o expirado
+          description: |
+            Token inválido o expirado.
+            Códigos: AUTH_INVALID_TOKEN.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        "422":
+          description: |
+            Error de validación o contraseña repetida.
+            Códigos: VALIDATION_ERROR, AUTH_SAME_PASSWORD.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
 
   /auth/pharmacies-andes:
     get:
