@@ -2,7 +2,7 @@ import { PracticeRepository } from './practices.repository';
 import { PracticeService } from './practices.service';
 import { PracticeController } from './practices.controller';
 import { Logger } from '../../shared/logger/logger.interface';
-import { devLogger } from '../../shared/logger/dev-logger';
+import { createLogger } from '@andes/log';
 import { getPatientService } from '../patients';
 import { createProfessionalService } from '../professionals';
 
@@ -14,7 +14,7 @@ export function createPracticeModule(logger: Logger) {
     return ctrl;
 }
 
-const controller = createPracticeModule(devLogger);
+const controller = createPracticeModule(createLogger('practices'));
 
 export { controller as practiceController };
 export { PracticeController, PracticeService, PracticeRepository };
