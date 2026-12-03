@@ -4,6 +4,7 @@ import { AndesClient, PrescriptionAndesRepository, PrescriptionAndesNotFoundErro
 import { PatientService } from '../patients';
 import type { PatientSnapshot } from '../patients';
 import { Logger } from '../../shared/logger/logger.interface';
+import { recordAudit } from '../../shared/audit';
 import { IPrescription, PRESCRIPTION_SEARCH_LIMIT, PrescriptionDispenser, ExternalIdentifierEntity } from './prescription.types';
 import { IPrescriptionAndes } from '../../integrations/andes';
 import {
@@ -546,6 +547,13 @@ export class PrescriptionService {
         }
 
         await this.annulInPraxys(prescription);
+
+        await recordAudit({
+            operacion: 'receta.suspender',
+            sujeto: { tipo: 'receta', id },
+            payload: { valor: { status: 'Suspendida', motivo: dto.motivo } },
+        });
+
         return updated;
     }
 
@@ -619,6 +627,14 @@ export class PrescriptionService {
         if (!updated || updated.status !== 'Dispensada') {
             throw new PrescriptionNotDispensableError();
         }
+
+        await recordAudit({
+            operacion: 'receta.dispensar',
+            sujeto: { tipo: 'receta', id },
+            usuario: { id: dto.userId },
+            payload: { valor: { status: 'Dispensada', businessName: dto.businessName } },
+        });
+
         return updated;
     }
 

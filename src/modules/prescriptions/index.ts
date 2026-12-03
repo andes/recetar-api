@@ -6,11 +6,12 @@ import { PraxysClient } from '../../integrations/praxys';
 import { createProfessionalService } from '../professionals';
 import { getPatientService } from '../patients';
 import { UsersRepository } from '../users/users.repository';
-import { devLogger } from '../../shared/logger/dev-logger';
+import { createLogger } from '@andes/log';
 import { env } from '../../config/config';
 import { SecurityRepository } from '../security/security.repository';
 import { SecurityService } from '../security/security.service';
 
+const logger = createLogger('prescriptions');
 const prescriptionRepository = new PrescriptionRepository();
 const prescriptionAndesRepository = new PrescriptionAndesRepository();
 const andesClient = new AndesClient({
@@ -27,13 +28,13 @@ const praxysClient = process.env.NODE_ENV === 'test'
         praxysEndpoint: env.PRAXYS_ENDPOINT,
         praxysApiKey: env.PRAXYS_API_KEY,
     });
-const professionalProfileService = createProfessionalService(andesClient, devLogger);
+const professionalProfileService = createProfessionalService(andesClient, logger);
 const service = new PrescriptionService(
     prescriptionRepository,
     prescriptionAndesRepository,
     andesClient,
     getPatientService,
-    devLogger,
+    logger,
     usersRepository,
     praxysClient,
     professionalProfileService,
