@@ -1,7 +1,14 @@
 /**
  * Bootstrap de OpenTelemetry. Debe ser el primer import del entrypoint:
  * el SDK tiene que arrancar antes de cargar Express y Pino.
+ *
+ * `dotenv/config` va primero para que la telemetría lea `.env`: el bootstrap
+ * corre antes que `config.ts` (que también hace `dotenv.config()`), y sin esto
+ * las variables del archivo no estarían disponibles para el resource OTLP.
+ * En test/prod las variables se pasan al proceso (PM2), así que `dotenv` solo
+ * completa las que falten.
  */
+import 'dotenv/config';
 import { initLogger, initOtel, shutdownOtel } from '@andes/log';
 import { resolveTelemetryConfig } from './telemetry.config';
 
