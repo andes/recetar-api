@@ -21,6 +21,7 @@ import {
 } from './users.dto';
 import { IUser } from '../../models/user.model';
 import { Types } from 'mongoose';
+import { recordAudit } from '../../shared/audit';
 
 export class UsersService {
     private readonly appDomain: string;
@@ -135,6 +136,13 @@ export class UsersService {
             await this.repository.pushUserToRoles(roleIds, newUser._id);
         }
 
+        await recordAudit({
+            operacion: 'usuario.crear',
+            sujeto: { tipo: 'usuario', id: newUser._id },
+            usuario: { id: creator._id },
+            payload: { valor: { username: finalUsername, businessName: dto.businessName } },
+        });
+
         return this.repository.findById(newUser._id.toString());
     }
 
@@ -214,6 +222,13 @@ export class UsersService {
             this.sendEmailChangeNotification(result, oldEmail, dto.email!).catch(() => {});
         }
 
+        await recordAudit({
+            operacion: 'usuario.actualizar',
+            sujeto: { tipo: 'usuario', id },
+            usuario: { id: updater._id },
+            payload: { valor: { isActive: result?.isActive } },
+        });
+
         return result;
     }
 
@@ -233,6 +248,12 @@ export class UsersService {
         }
 
         await this.repository.pullUserFromRoles(id);
+
+        await recordAudit({
+            operacion: 'usuario.eliminar',
+            sujeto: { tipo: 'usuario', id },
+            usuario: { id: requester._id },
+        });
     }
 
     async updateOwnOrganizaciones(userId: string, organizaciones: Array<{ _id?: string; nombre: string; direccion?: string; provincia?: string; ambito?: 'publico' | 'privado' }>) {

@@ -13,6 +13,7 @@ jest.mock('../../../src/integrations/andes', () => {
     return {
         ...actual,
         AndesClient: jest.fn().mockImplementation(() => mockAndesClient),
+        createAndesClient: jest.fn().mockImplementation(() => mockAndesClient),
         mockAndesClient,
     };
 });

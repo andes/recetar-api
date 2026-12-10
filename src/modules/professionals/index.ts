@@ -4,12 +4,12 @@ import { ProfessionalController } from './professionals.controller';
 import { AndesClient, createAndesClient } from '../../integrations/andes';
 import { UsersRepository } from '../users/users.repository';
 import { Logger } from '../../shared/logger/logger.interface';
-import { devLogger } from '../../shared/logger/dev-logger';
+import { createLogger } from '@andes/log';
 import { env } from '../../config/config';
 
 export function createProfessionalService(
     andesClient?: AndesClient,
-    logger: Logger = devLogger,
+    logger: Logger = createLogger('professionals'),
 ): ProfessionalService {
     const client = andesClient ?? createAndesClient({
         andesEndpoint: env.ANDES_ENDPOINT,
