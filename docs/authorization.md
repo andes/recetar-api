@@ -38,7 +38,13 @@ Orden recomendado: `checkAuth` → `requirePermission` → `validate` → contro
 | `supplies` | roles operativos: `read:any`; `admin`: `create/read/update/delete:any`; `owner`: `read:any`, `delete:any` |
 | `stock` | roles operativos y `admin`/`auditor`: `read:any` |
 | `document` | roles operativos, `admin`/`auditor`/`owner`: `read:any` |
+| `job` | `admin`: `create/read/update/delete:any`; `owner`: `read/delete:any` (administración `/agenda`) |
 | `andesPrescription` | `andes`: `create:any` |
+
+### Administración de jobs (`/agenda`)
+
+La UI Agendash 8 y los endpoints de administración usan sesión de navegador (cookie `agenda_session`) reutilizando `AuthService.login` y luego el mismo evaluador RBAC con `requirePermission(..., 'job')`. La mutación requiere además validación CSRF por `Origin`/`Referer`.
+
 
 ## Rutas públicas
 

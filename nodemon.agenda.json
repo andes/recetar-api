@@ -12,5 +12,5 @@
   "env": {
       "NODE_ENV": "development"
   },
-  "exec": "npm run start:agenda-ui"
+  "exec": "ts-node ./src/agenda-worker.ts"
 }

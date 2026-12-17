@@ -116,6 +116,14 @@ grants.push({ role: 'owner', resource: 'application', action: 'read:any', attrib
 grants.push({ role: 'owner', resource: 'application', action: 'update:any', attributes: '*' });
 grants.push({ role: 'owner', resource: 'application', action: 'delete:any', attributes: '*' });
 
+// jobs (administración de Agenda/Agendash)
+grants.push({ role: 'admin', resource: 'job', action: 'create:any', attributes: '*' });
+grants.push({ role: 'admin', resource: 'job', action: 'read:any', attributes: '*' });
+grants.push({ role: 'admin', resource: 'job', action: 'update:any', attributes: '*' });
+grants.push({ role: 'admin', resource: 'job', action: 'delete:any', attributes: '*' });
+grants.push({ role: 'owner', resource: 'job', action: 'read:any', attributes: '*' });
+grants.push({ role: 'owner', resource: 'job', action: 'delete:any', attributes: '*' });
+
 // andes system
 grants.push({ role: 'andes', resource: 'andesPrescription', action: 'create:any', attributes: '*' });
 

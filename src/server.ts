@@ -6,6 +6,7 @@ import { isDev } from './shared/logger/dev-logger';
 import { buildOpenApiSpec } from './config/openapi';
 import { initializeMongo } from './database/dbconfig';
 import routes from './routes/routes';
+import jobsAdminRoutes from './modules/jobs-admin/jobs-admin.routes';
 
 const apiSpec = buildOpenApiSpec();
 
@@ -45,6 +46,7 @@ class Server {
             spec: { content: apiSpec },
             metaData: { title: 'RecetAR API - Documentación' },
         }));
+        this.app.use('/agenda', jobsAdminRoutes);
         this.app.use(this.getApiPrefix(), routes);
 
         this.app.use(errorHandler);

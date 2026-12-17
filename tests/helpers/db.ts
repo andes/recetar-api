@@ -6,7 +6,10 @@ const URI_FILE = join(__dirname, '../.db-uri');
 
 export async function connectTestDB(): Promise<void> {
     if (mongoose.connection.readyState !== 0) return;
-    const uri = readFileSync(URI_FILE, 'utf-8');
+    const baseUri = readFileSync(URI_FILE, 'utf-8');
+    const withSlash = baseUri.endsWith('/') ? baseUri : `${baseUri}/`;
+    const uri = `${withSlash}recetar_test`;
+    process.env.MONGODB_URI = uri;
     await mongoose.connect(uri);
 }
 
@@ -15,8 +18,11 @@ export async function disconnectTestDB(): Promise<void> {
 }
 
 export async function clearCollections(): Promise<void> {
-    const collections = mongoose.connection.collections;
-    for (const key of Object.keys(collections)) {
-        await collections[key].deleteMany({});
-    }
+    const db = mongoose.connection.db;
+    if (!db) return;
+    const collections = await db.listCollections().toArray();
+    const userCollections = collections.filter(collection =>
+        !collection.name.startsWith('system.') && collection.name !== 'FeatureCompatibilityVersion',
+    );
+    await Promise.all(userCollections.map(collection => db.collection(collection.name).deleteMany({})));
 }

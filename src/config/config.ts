@@ -26,4 +26,7 @@ export const env = {
     PRAXYS_INBOUND_API_KEY: process.env.PRAXYS_INBOUND_API_KEY || '',
     PRAXYS_INBOUND_ENFORCE_HTTPS: process.env.PRAXYS_INBOUND_ENFORCE_HTTPS === 'true',
     PRAXYS_INBOUND_EVENTS_TTL_DAYS: parseInt(process.env.PRAXYS_INBOUND_EVENTS_TTL_DAYS || '180', 10),
+    AGENDA_TIMEZONE: process.env.AGENDA_TIMEZONE || 'America/Argentina/Buenos_Aires',
+    AGENDA_LOGIN_MAX_ATTEMPTS: parseInt(process.env.AGENDA_LOGIN_MAX_ATTEMPTS || '5', 10),
+    AGENDA_LOGIN_WINDOW_MS: parseInt(process.env.AGENDA_LOGIN_WINDOW_MS || '900000', 10),
 };

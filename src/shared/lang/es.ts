@@ -58,12 +58,14 @@ export const messages = {
             tokenExpired: 'Token expirado',
             invalidToken: 'Token inválido',
             userInactive: 'El usuario está inactivo',
+            tooManyAttempts: 'Demasiados intentos de inicio de sesión. Intente nuevamente más tarde',
         },
         forbidden: {
             default: 'Acceso denegado',
             noPermission: 'No tiene permisos para realizar esta acción',
             selfUpdate: 'No puedes modificar tu propio usuario',
             selfDelete: 'No puedes eliminar tu propio usuario',
+            invalidCsrf: 'Origen de la solicitud no válido',
         },
         internal: {
             default: 'Error interno del servidor',

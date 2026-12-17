@@ -7,10 +7,11 @@
 - El objetivo es separar responsabilidades en módulos (features), integraciones y capas compartidas.
 
 ## Runtime y entrypoints
-- Hay dos procesos separados: API en `src/server.ts` y Agenda UI en `src/agenda-ui.ts`.
-- `npm run dev` levanta solo la API; `npm run dev:agenda-ui` levanta solo Agenda UI; `npm run dev:all` corre ambos.
-- `npm start` ejecuta `dist/src/server.js`; `npm run start:agenda-ui:prod` ejecuta `dist/src/agenda-ui.js`.
+- Hay dos procesos separados: API en `src/server.ts` (expone también la administración de jobs en `/agenda`, sin ejecutar workers) y worker dedicado de Agenda en `src/agenda-worker.ts` (único que llama `agenda.start()`).
+- `npm run dev` levanta solo la API; `npm run dev:agenda-worker` levanta solo el worker; `npm run dev:all` corre ambos.
+- `npm start` ejecuta `dist/src/server.js`; `npm run start:agenda-worker` ejecuta `dist/src/agenda-worker.js`; `npm run start:all` corre ambos (en producción el worker va en su propia instancia dedicada).
 - TypeScript compila a `dist/src`, no a `dist` plano.
+- `npm test` usa `NODE_OPTIONS=--experimental-vm-modules` por el `import()` dinámico de Agenda/Agendash 8 (ESM-only) en Jest.
 
 ## Verificacion
 - Los tests se definen por módulo en `tests/modules/` y se ejecutan con `npm test`. Ver `.opencode/skills/recetar-api-tests/SKILL.md`.
@@ -21,7 +22,7 @@
 - El repo fija Node `24.x` en `package.json`; `.nvmrc` usa `24.15.0` y `.envrc` hace `nvm use`.
 - `src/config/config.ts` carga `.env` con `dotenv.config()`; defaults importantes: `API_URI_PREFIX=/api` y Mongo local `mongodb://localhost/recetar`.
 - La conexion usa `MONGODB_URI`; `MONGO_URI` aparece en docs de Agenda pero no es la variable que consume `src/database/dbconfig.ts`.
-- La API usa `PORT` y Agenda UI usa `AGENDA_UI_PORT`.
+- La API usa `PORT`; el worker dedicado de Agenda comparte `MONGODB_URI`, `JWT_SECRET` y variables `AGENDA_*` (`AGENDA_TIMEZONE`, `AGENDA_LOGIN_MAX_ATTEMPTS`, `AGENDA_LOGIN_WINDOW_MS`, `AGENDA_COOKIE_SECURE`).
 - Integraciones con ANDES dependen de variables como `ANDES_ENDPOINT`, `ANDES_MPI_ENDPOINT` y `JWT_MPI_TOKEN`; sin ellas fallan varios controladores y jobs.
 - Integración email usa `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_SECURE`, `EMAIL_USERNAME`, `EMAIL_PASSWORD` y opcional `TEMPLATES_PATH`.
 
@@ -31,9 +32,11 @@
 - Para rutas privadas, reutilizar `checkAuth` y `hasPermissionIn(...)`; no mover chequeos de permisos adentro de controladores si ya existe middleware.
 
 ## Agenda
-- Agenda UI y jobs requieren Mongo activo antes de inicializarse; `AgendaService` espera la conexion de Mongoose y usa la coleccion `agendaJobs`.
-- Si tocas jobs o dashboard, revisa ambos caminos: `src/agenda/agenda.service.ts` y `src/agenda-ui.ts`.
-- El dashboard monta Agendash en `/`, pero tambien expone endpoints JSON en `/api/jobs` y `/api/info`.
+- Agenda 6 + `@agendajs/mongo-backend` + Agendash 8; el paquete abre su propia conexion a `MONGODB_URI` y usa las colecciones `agendaJobs`, `agenda_logs` y `agendaJobConfigs` (configuracion persistente editable, seed idempotente).
+- `AgendaAdminService` (`src/agenda/agenda-admin.service.ts`) conecta Agenda para la API sin llamar `start()` ni definir handlers; `AgendaWorker` (`src/agenda/agenda-worker.service.ts`) registra handlers, sincroniza programaciones y ejecuta en `src/agenda-worker.ts`.
+- Catalogos/defaults en `src/agenda/job-catalog.ts`; sincronizacion config → Agenda en `src/agenda/job-scheduler.ts`; handlers actuales en `src/agenda/jobs/`.
+- La administracion se monta en `/agenda` (raiz de la app, fuera del prefijo `/api`) desde `src/modules/jobs-admin/`: login/sesion por cookie `agenda_session`, CSRF por `Origin`/`Referer`, rate limit, RBAC recurso `job`, sanitizacion y auditoria en `auditEvents` via `recordAudit` (`src/shared/audit`).
+- El servidor no debe iniciar workers ni exponer el viejo Agendash 1/puerto 3001. Operacion y rollback: `src/agenda/AGENDA_README.md`.
 
 ## Convenciones de codigo
 - ESLint impone 4 espacios, comillas simples y sin `console`, salvo donde ya esta deshabilitado inline.
@@ -81,7 +84,8 @@ src/
 │   ├── certificates/
 │   ├── practices/
 │   ├── supplies/
-│   └── stock/
+│   ├── stock/
+│   └── jobs-admin/        # /agenda: login/sesión, RBAC, sanitización y auditoría
 ├── integrations/          # Una carpeta por sistema externo
 │   ├── andes/             # Fase 1 completada
 │   ├── email/             # Fase 1 completada
@@ -99,10 +103,16 @@ src/
 ├── database/
 │   └── dbconfig.ts
 ├── agenda/
-│   ├── agenda.service.ts
+│   ├── agenda.factory.ts
+│   ├── agenda-admin.service.ts
+│   ├── agenda-worker.service.ts
+│   ├── job-catalog.ts
+│   ├── job-config.repository.ts
+│   ├── job-scheduler.ts
+│   ├── AGENDA_README.md
 │   └── jobs/
 ├── server.ts
-└── agenda-ui.ts
+└── agenda-worker.ts
 ```
 
 ## Plan de renovacion (API)

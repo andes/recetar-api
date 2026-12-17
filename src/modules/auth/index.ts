@@ -17,6 +17,7 @@ const service = new AuthService(repository, devLogger, undefined, undefined, and
 const controller = new AuthController(service);
 
 export { controller as authController };
+export { service as authService };
 export { AuthController, AuthService, AuthRepository };
 export type {
     LoginDTO,
